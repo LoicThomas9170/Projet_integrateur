@@ -7,6 +7,13 @@ import { ConfirmModal } from "./components/ConfirmModal";
 import { ChevronLeft, ChevronRight, Menu, Calendar, Users } from "lucide-react";
 import { DndProvider } from "react-dnd";
 import { HTML5Backend } from "react-dnd-html5-backend";
+import React from "react";
+import { TouchBackend } from "react-dnd-touch-backend";
+import {
+  MultiBackend,
+  TouchTransition,
+  MouseTransition,
+} from "dnd-multi-backend";
 
 interface ScheduleBlock {
   id: string;
@@ -35,6 +42,30 @@ interface Command {
   status?: "en-cours" | "urgent" | "terminé";
   children?: Command[];
 }
+
+// On définit quel moteur utiliser selon l'événement détecté
+const HTML5toTouch = {
+  backends: [
+    {
+      id: "html5",
+      backend: HTML5Backend,
+      transition: MouseTransition, // Utilise HTML5 pour la souris
+    },
+    {
+      id: "touch",
+      backend: TouchBackend,
+      options: { enableMouseEvents: false }, // Touch pur pour le tactile
+      preview: true, // Important pour voir l'élément bouger sous le doigt
+      transition: TouchTransition, // Utilise Touch pour le doigt
+    },
+  ],
+};
+
+// Configurez les options pour supporter les deux (souris + tactile)
+const options = {
+  enableMouseEvents: true,
+  delayTouchStart: 200, // Optionnel : petit délai pour éviter de dragger par erreur en scrollant
+};
 
 export default function Gestion_planning() {
   const [selectedDate, setSelectedDate] = useState(new Date(2025, 0, 17)); // Friday 17/01
@@ -568,7 +599,7 @@ export default function Gestion_planning() {
   const weekRange = getWeekRange(selectedDate);
 
   return (
-    <DndProvider backend={HTML5Backend}>
+    <DndProvider backend={MultiBackend} options={HTML5toTouch}>
       <div className="min-h-screen bg-slate-100 flex flex-col">
         {/* Main Content */}
         <div className="flex flex-1 overflow-hidden">

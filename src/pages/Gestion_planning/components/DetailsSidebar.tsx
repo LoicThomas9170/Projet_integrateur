@@ -1,5 +1,19 @@
-import { X, Calendar, MessageSquare, Clock, Package, Wrench, CheckCircle2, Trash2, Save, Coffee, AlertCircle, Bike } from 'lucide-react';
-import { useState, useEffect } from 'react';
+import {
+  X,
+  Calendar,
+  MessageSquare,
+  Clock,
+  Package,
+  Wrench,
+  CheckCircle2,
+  Trash2,
+  Save,
+  Coffee,
+  AlertCircle,
+  Bike,
+} from "lucide-react";
+import React from "react";
+import { useState, useEffect } from "react";
 
 interface DetailsSidebarProps {
   selectedItem: any;
@@ -9,9 +23,15 @@ interface DetailsSidebarProps {
   onUpdateDuration?: (newDuration: number) => void;
 }
 
-export function DetailsSidebar({ selectedItem, onClose, onDelete, onSave, onUpdateDuration }: DetailsSidebarProps) {
-  const isPause = selectedItem?.type === 'pause';
-  
+export function DetailsSidebar({
+  selectedItem,
+  onClose,
+  onDelete,
+  onSave,
+  onUpdateDuration,
+}: DetailsSidebarProps) {
+  const isPause = selectedItem?.type === "pause";
+
   // Extraire la durée en heures depuis le champ heures
   const extractDuration = (heuresStr: string): number => {
     if (!heuresStr) return 1;
@@ -19,29 +39,40 @@ export function DetailsSidebar({ selectedItem, onClose, onDelete, onSave, onUpda
     return match ? parseFloat(match[1]) : 1;
   };
 
-  const initialDuration = selectedItem ? extractDuration(selectedItem.heures) : 1;
-  const [durationInput, setDurationInput] = useState(initialDuration.toString());
-  const [commentaire, setCommentaire] = useState(selectedItem?.commentaire || '');
+  const initialDuration = selectedItem
+    ? extractDuration(selectedItem.heures)
+    : 1;
+  const [durationInput, setDurationInput] = useState(
+    initialDuration.toString()
+  );
+  const [commentaire, setCommentaire] = useState(
+    selectedItem?.commentaire || ""
+  );
 
   // Mettre à jour l'input quand selectedItem change (nouveau bloc sélectionné)
   useEffect(() => {
     setDurationInput(initialDuration.toString());
-    setCommentaire(selectedItem?.commentaire || '');
+    setCommentaire(selectedItem?.commentaire || "");
   }, [selectedItem?.id, initialDuration]);
 
   const handleDurationChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     let value = e.target.value;
     setDurationInput(value); // Mettre à jour l'input immédiatement
-    
+
     // Remplacer la virgule par un point pour la conversion
-    value = value.replace(',', '.');
+    value = value.replace(",", ".");
     const newDuration = parseFloat(value);
-    
-    if (!isNaN(newDuration) && newDuration > 0 && newDuration <= 11 && onUpdateDuration) {
+
+    if (
+      !isNaN(newDuration) &&
+      newDuration > 0 &&
+      newDuration <= 11 &&
+      onUpdateDuration
+    ) {
       onUpdateDuration(newDuration);
     }
   };
-  
+
   // Utiliser la couleur passée par le bloc, ou une couleur par défaut selon le type
   const getHeaderColor = () => {
     if (selectedItem?.color) {
@@ -49,28 +80,28 @@ export function DetailsSidebar({ selectedItem, onClose, onDelete, onSave, onUpda
     }
     // Fallback si pas de couleur spécifiée
     switch (selectedItem?.type) {
-      case 'urgent':
-        return '#ef4444';
-      case 'reparation':
-        return '#3b82f6';
-      case 'montage':
-        return '#6366f1';
-      case 'pause':
-        return '#f59e0b';
+      case "urgent":
+        return "#ef4444";
+      case "reparation":
+        return "#3b82f6";
+      case "montage":
+        return "#6366f1";
+      case "pause":
+        return "#f59e0b";
       default:
-        return '#475569';
+        return "#475569";
     }
   };
 
   const getTypeIcon = (type?: string) => {
     switch (type) {
-      case 'reparation':
+      case "reparation":
         return Wrench;
-      case 'montage':
+      case "montage":
         return Package;
-      case 'pause':
+      case "pause":
         return Coffee;
-      case 'urgent':
+      case "urgent":
         return AlertCircle;
       default:
         return Package;
@@ -80,9 +111,12 @@ export function DetailsSidebar({ selectedItem, onClose, onDelete, onSave, onUpda
   const TypeIcon = getTypeIcon(selectedItem?.type);
 
   return (
-    <div className="w-[480px] bg-slate-50 flex flex-col shadow-lg border-l border-slate-200">
+    <div className="fixed top-0 bottom-0 right-0 w-[480px] bg-slate-50 shadow-lg border-l border-slate-200 flex flex-col z-50">
       {/* Header */}
-      <div className="text-white p-3 relative overflow-hidden" style={{ backgroundColor: getHeaderColor() }}>
+      <div
+        className="text-white p-3 relative overflow-hidden"
+        style={{ backgroundColor: getHeaderColor() }}
+      >
         <div className="relative flex items-center justify-between mb-2">
           <div className="flex items-center gap-2">
             <div className="w-9 h-9 bg-white/20 backdrop-blur-sm rounded-xl flex items-center justify-center shadow-lg">
@@ -90,20 +124,24 @@ export function DetailsSidebar({ selectedItem, onClose, onDelete, onSave, onUpda
             </div>
             <div>
               <div className="text-xs opacity-90">Monteur</div>
-              <div className="font-bold text-sm">{selectedItem?.monteur || 'N/A'}</div>
+              <div className="font-bold text-sm">
+                {selectedItem?.monteur || "N/A"}
+              </div>
             </div>
           </div>
-          <button 
+          <button
             onClick={onClose}
             className="w-7 h-7 bg-white/20 backdrop-blur-sm rounded-lg flex items-center justify-center hover:bg-white/30 transition-all"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
-        
+
         <div className="relative flex items-center gap-2 bg-white/20 backdrop-blur-sm rounded-lg p-2">
           <Bike className="w-4 h-4" />
-          <span className="font-bold">{isPause ? 'Pause' : selectedItem?.commande || 'N/A'}</span>
+          <span className="font-bold">
+            {isPause ? "Pause" : selectedItem?.commande || "N/A"}
+          </span>
         </div>
       </div>
 
@@ -137,7 +175,7 @@ export function DetailsSidebar({ selectedItem, onClose, onDelete, onSave, onUpda
                   Date de commande
                 </label>
                 <div className="bg-slate-50 rounded-lg p-2 text-[15px] text-slate-800">
-                  {selectedItem?.dateCommande || '16/01/2025'}
+                  {selectedItem?.dateCommande || "16/01/2025"}
                 </div>
               </div>
 
@@ -146,7 +184,7 @@ export function DetailsSidebar({ selectedItem, onClose, onDelete, onSave, onUpda
                   Modèle
                 </label>
                 <div className="bg-slate-50 rounded-lg p-2 text-[15px] text-slate-800">
-                  {selectedItem?.modele || 'N/A'}
+                  {selectedItem?.modele || "N/A"}
                 </div>
               </div>
             </div>
@@ -195,9 +233,11 @@ export function DetailsSidebar({ selectedItem, onClose, onDelete, onSave, onUpda
             </div>
 
             <div className="bg-white rounded-xl p-3 shadow-sm">
-              <div className="text-[13px] text-slate-600 mb-1">Planifié pour:</div>
+              <div className="text-[13px] text-slate-600 mb-1">
+                Planifié pour:
+              </div>
               <div className="text-[15px] font-medium text-blue-600">
-                {selectedItem?.heures || '2h (9:00-11:00)'}
+                {selectedItem?.heures || "2h (9:00-11:00)"}
               </div>
             </div>
 
@@ -213,14 +253,14 @@ export function DetailsSidebar({ selectedItem, onClose, onDelete, onSave, onUpda
 
             {/* Boutons d'action */}
             <div className="space-y-2 pt-10">
-              <button 
+              <button
                 onClick={onSave}
                 className="w-full bg-blue-600 hover:bg-blue-700 text-white py-3.5 px-4 rounded-lg font-semibold transition-colors flex items-center justify-center gap-2 text-[15px]"
               >
                 <Save className="w-4 h-4" />
                 Enregistrer
               </button>
-              <button 
+              <button
                 onClick={onDelete}
                 className="w-full bg-red-600 hover:bg-red-700 text-white py-3.5 px-4 rounded-lg font-semibold transition-colors flex items-center justify-center gap-2 text-[15px]"
               >

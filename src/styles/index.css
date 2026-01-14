@@ -1,3 +1,12 @@
-@import './fonts.css';
-@import './tailwind.css';
-@import './theme.css';
+@import "./fonts.css";
+@import "./tailwind.css";
+@import "./theme.css";
+
+/* Empêche le menu contextuel sur les éléments draggables */
+[draggable="true"],
+.draggable-item {
+  -webkit-touch-callout: none; /* iOS Safari */
+  -webkit-user-select: none; /* Safari */
+  user-select: none;
+  touch-action: none; /* Empêche le scroll du navigateur pendant le drag */
+}

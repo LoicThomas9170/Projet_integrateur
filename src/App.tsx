@@ -1,6 +1,7 @@
 import React from "react";
 
 import { Routes, Route, useNavigate } from "react-router-dom";
+import { useLocation } from "react-router-dom";
 
 import { Header } from "./components/Header";
 import { MainMenu } from "./components/MainMenu";
@@ -16,6 +17,7 @@ import Premier_ecran_production from "./pages/Premier_ecran_production/Premier_e
 //import Dashboard from "./pages/Dashboard/Dashboard"; // Une fois que vous l'aurez ajouté
 
 export default function App() {
+  const location = useLocation();
   const navigate = useNavigate();
 
   // Petit dictionnaire pour les titres
@@ -30,7 +32,14 @@ export default function App() {
     "/Premier_ecran_production": "Consultation Planning > Montage",
   };
 
-  const currentTitle = titles[location.pathname] || "Application";
+  // 2. Utilisation d'une détection plus souple
+  // On nettoie le pathname (enlève le slash de fin s'il existe)
+  const cleanPath =
+    location.pathname.endsWith("/") && location.pathname !== "/"
+      ? location.pathname.slice(0, -1)
+      : location.pathname;
+
+  const currentTitle = titles[cleanPath] || "Application Usine";
 
   return (
     <div className="min-h-screen bg-gray-50">
